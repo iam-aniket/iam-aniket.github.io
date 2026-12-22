@@ -1,0 +1,128 @@
+export const FEATURED_PROJECT_COUNT = 3
+
+export const portfolio = {
+    name: 'Aniket',
+    role: 'Software Engineer',
+    eyebrow: 'A software engineering timeline',
+    intro:
+        'I turn curious experiments into resilient systems—moving from first principles to products that scale.',
+    email: 'hello@example.com',
+    location: 'Earth · Remote',
+    coordinates: 'LAT: 42.003 // LNG: -71.065',
+    resumeUrl: '#resume',
+    socials: [
+        { id: 'github', label: 'GitHub', href: 'https://github.com/your-handle' },
+        { id: 'linkedin', label: 'LinkedIn', href: 'https://linkedin.com/in/your-handle' },
+    ],
+    skills: [
+        {
+            id: 'interface',
+            index: '01',
+            title: 'React / Systems',
+            subtitle: 'Interface constellation',
+            description: 'Accessible product surfaces, design systems, and high-performance browser experiences.',
+            tools: ['React', 'Next.js', 'TypeScript', 'WebGL', 'GSAP'],
+            color: '#9d7bff',
+        },
+        {
+            id: 'cloud',
+            index: '02',
+            title: 'Cloud / DevOps',
+            subtitle: 'Infrastructure nebula',
+            description: 'Observable delivery pipelines and infrastructure designed for safe, repeatable change.',
+            tools: ['AWS', 'Docker', 'Kubernetes', 'Terraform', 'GitHub Actions'],
+            color: '#6d5dfc',
+        },
+        {
+            id: 'intelligence',
+            index: '03',
+            title: 'Python / AI',
+            subtitle: 'Intelligence galaxy',
+            description: 'Data-intensive services, retrieval systems, and pragmatic machine-learning workflows.',
+            tools: ['Python', 'FastAPI', 'PostgreSQL', 'PyTorch', 'Vector Search'],
+            color: '#41d9ff',
+        },
+    ],
+    projects: [
+        {
+            id: 'atlas',
+            stage: 'Complex organism / 03',
+            title: 'Atlas Intelligence',
+            summary: 'A collaborative intelligence workspace that turns unstructured research into cited decisions.',
+            role: 'Lead engineer · product architecture',
+            stack: ['React', 'FastAPI', 'PostgreSQL', 'RAG'],
+            metric: '42% faster research cycles',
+            architecture: 'Event-driven ingestion → semantic index → cited answer service → collaborative client',
+            repo: 'https://github.com/your-handle/atlas',
+            liveUrl: '',
+        },
+        {
+            id: 'pulse',
+            stage: 'Multicellular system / 02',
+            title: 'Pulse Platform',
+            summary: 'An observable deployment control plane for coordinating releases across distributed services.',
+            role: 'Full-stack engineer · platform UX',
+            stack: ['Next.js', 'Go', 'Kubernetes', 'OpenTelemetry'],
+            metric: '67% fewer failed releases',
+            architecture: 'Release graph → policy engine → progressive delivery → telemetry feedback loop',
+            repo: 'https://github.com/your-handle/pulse',
+            liveUrl: '',
+        },
+        {
+            id: 'lumen',
+            stage: 'First organism / 01',
+            title: 'Lumen Studio',
+            summary: 'A fast visual storytelling tool for composing accessible, data-rich product narratives.',
+            role: 'Creator · interaction engineering',
+            stack: ['Vite', 'Three.js', 'Web Workers', 'Canvas'],
+            metric: '60 FPS with 50k data points',
+            architecture: 'Worker transforms → typed buffers → GPU renderer → semantic HTML mirror',
+            repo: 'https://github.com/your-handle/lumen',
+            liveUrl: '',
+        },
+    ],
+    experience: [
+        {
+            id: 'current-company',
+            period: '2024 — PRESENT',
+            title: 'Senior Software Engineer',
+            company: 'Your Current Company',
+            highlights: [
+                'Lead the architecture and delivery of dependable product systems across frontend, platform, and data boundaries.',
+                'Turn ambiguous customer problems into measurable engineering initiatives with clear operating constraints.',
+                'Improve release confidence through observability, automated quality gates, and incremental delivery practices.',
+                'Mentor engineers and align technical decisions with long-term product outcomes.',
+            ],
+        },
+        {
+            id: 'previous-company',
+            period: '2022 — 2024',
+            title: 'Software Engineer',
+            company: 'Previous Company',
+            highlights: [
+                'Shipped customer-facing workflows used across critical day-to-day operations.',
+                'Evolved shared interface foundations to improve accessibility, consistency, and delivery speed.',
+                'Partnered with product and design to move prototypes into observable production systems.',
+            ],
+        },
+        {
+            id: 'early-company',
+            period: '2020 — 2022',
+            title: 'Associate Software Engineer',
+            company: 'Early Career Company',
+            highlights: [
+                'Built and maintained full-stack features while learning production engineering fundamentals.',
+                'Automated repetitive operational tasks and improved the team’s feedback loops.',
+                'Contributed documentation, tests, and small platform improvements across the product.',
+            ],
+        },
+    ],
+}
+
+export const chapters = [
+    { id: 'origin', number: '00', label: 'Singularity' },
+    { id: 'bang', number: '01', label: 'Big Bang' },
+    { id: 'skills', number: '02', label: 'Cosmic Dust' },
+    { id: 'projects', number: '03', label: 'Evolution' },
+    { id: 'contact', number: '04', label: 'Civilization' },
+]
