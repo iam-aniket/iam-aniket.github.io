@@ -1,59 +1,70 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { portfolio } from './data/portfolio'
-import StaticPortfolio from './components/StaticPortfolio'
+import ExperienceBoundary from './components/ExperienceBoundary'
 import SocialLinks from './components/SocialLinks'
+import StaticPortfolio from './components/StaticPortfolio'
+import { detectQuality } from './experience/quality'
 import './App.css'
 
 const InteractiveExperience = lazy(() => import('./components/InteractiveExperience'))
 
-function getInitialMode() {
-  if (typeof window === 'undefined') return { mode: 'static', reason: '' }
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const compact = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches
-  const canvas = document.createElement('canvas')
-  const webgl = Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-  if (!webgl) return { mode: 'static', reason: 'WebGL is unavailable. Showing the accessible static portfolio.' }
-  if (reduced) return { mode: 'static', reason: 'Reduced motion is enabled. Showing the accessible static portfolio.' }
-  if (compact) return { mode: 'static', reason: 'A lightweight static view is active for this device.' }
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function chooseInitialView(quality) {
+  if (!quality) return { mode: 'static', reason: 'This device can’t run the particle experience, so here is the static portfolio.' }
+  if (prefersReducedMotion()) return { mode: 'static', reason: 'Reduced motion is on, so here is the static portfolio.' }
+  if (navigator.connection?.saveData) return { mode: 'static', reason: 'Data saver is on, so here is the lighter static portfolio.' }
   return { mode: 'interactive', reason: '' }
 }
 
 function App() {
-  const [experience, setExperience] = useState(getInitialMode)
-  const isStatic = experience.mode === 'static'
+  const [quality] = useState(detectQuality)
+  const [view, setView] = useState(() => chooseInitialView(quality))
+  const [paused, setPaused] = useState(prefersReducedMotion)
+  const isStatic = view.mode === 'static'
+
+  const handleFailure = useCallback(() => {
+    setView({ mode: 'static', reason: 'The particle experience stopped working, so here is the static portfolio.' })
+  }, [])
 
   function toggleMode() {
-    setExperience({ mode: isStatic ? 'interactive' : 'static', reason: '' })
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    setView({ mode: isStatic ? 'interactive' : 'static', reason: '' })
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   return (
-    <div className={isStatic ? 'app app--static' : 'app app--interactive'}>
+    <div className={`app app--${view.mode}`}>
       <a className="skip-link" href="#main-content">Skip to portfolio content</a>
-      <div className="grid-overlay" aria-hidden="true" />
-      <header className="global-hud">
+      <header className="site-header">
         <a className="brand" href={isStatic ? '#main-content' : '#origin'} aria-label={`${portfolio.name}, home`}>
-          <span className="brand-mark">Y/N</span>
-          <span>{portfolio.name}<small>Software engineer</small></span>
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-name">{portfolio.name}</span>
+          <span className="brand-role">{portfolio.role}</span>
         </a>
-        <div className="hud-actions">
-          <span className="availability"><i /> Available for select projects</span>
+        <div className="header-actions">
           <SocialLinks socials={portfolio.socials} compact />
-          <button type="button" className="mode-toggle" onClick={toggleMode} aria-pressed={isStatic}>
-            <span aria-hidden="true">{isStatic ? '◉' : '▦'}</span>
-            {isStatic ? 'Launch experience' : 'Static view'}
-          </button>
+          {!isStatic && (
+            <button type="button" className="header-button" onClick={() => setPaused((current) => !current)} aria-pressed={paused} aria-label="Pause motion">
+              <span className={paused ? 'icon-play' : 'icon-pause'} aria-hidden="true" />
+            </button>
+          )}
+          {quality && (
+            <button type="button" className="header-button header-button--text" onClick={toggleMode}>
+              {isStatic ? 'Launch experience' : 'Static view'}
+            </button>
+          )}
         </div>
       </header>
-      {!isStatic && <div className="coordinate coordinate--left" aria-hidden="true">{portfolio.coordinates}</div>}
-      {!isStatic && <div className="coordinate coordinate--right" aria-hidden="true">SYS.TIME / SCROLL</div>}
 
       {isStatic ? (
-        <StaticPortfolio reason={experience.reason} />
+        <StaticPortfolio reason={view.reason} />
       ) : (
-        <Suspense fallback={<div className="experience-loader" role="status"><span /> Compiling universe…</div>}>
-          <InteractiveExperience />
-        </Suspense>
+        <ExperienceBoundary onFailure={handleFailure}>
+          <Suspense fallback={<div className="experience-loader" role="status"><span className="loader-point" aria-hidden="true" />Gathering matter…</div>}>
+            <InteractiveExperience quality={quality} paused={paused} onFailure={handleFailure} />
+          </Suspense>
+        </ExperienceBoundary>
       )}
     </div>
   )

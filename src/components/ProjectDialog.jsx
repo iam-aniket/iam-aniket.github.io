@@ -18,12 +18,11 @@ export default function ProjectDialog({ project, onClose }) {
         <dialog ref={dialogRef} className="project-dialog" onClose={onClose}>
             <div className="dialog-topline">
                 <span>{project.stage}</span>
-                <button type="button" onClick={() => dialogRef.current.close()} aria-label="Close project details">Close ×</button>
+                <button type="button" className="dialog-close" onClick={() => dialogRef.current.close()} aria-label="Close project details"><span aria-hidden="true">×</span></button>
             </div>
-            <p className="section-kicker">Selected specimen</p>
             <h2>{project.title}</h2>
             <p className="dialog-lede">{project.summary}</p>
-            <div className="dialog-actions" aria-label="Project links">
+            <div className="action-row">
                 {project.liveUrl && <a className="primary-action" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} live demo in a new tab`}>Open live demo <span aria-hidden="true">↗</span></a>}
                 <a className={project.liveUrl ? 'secondary-action' : 'primary-action'} href={project.repo} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} repository in a new tab`}>View repository <span aria-hidden="true">↗</span></a>
             </div>

@@ -7,14 +7,13 @@ export default function ExperienceTimeline({ experience, idPrefix = 'experience'
 
     return (
         <div className="experience-timeline">
-            {experience.map((role, index) => {
+            {experience.map((role) => {
                 const isActive = role.id === activeRoleId
                 const panelId = `${idPrefix}-${role.id}-panel`
                 const buttonId = `${idPrefix}-${role.id}-button`
 
                 return (
                     <article className={`experience-role${isActive ? ' is-active' : ''}`} key={role.id}>
-                        <span className="experience-node" aria-hidden="true" />
                         <button
                             id={buttonId}
                             className="experience-trigger"
@@ -23,7 +22,6 @@ export default function ExperienceTimeline({ experience, idPrefix = 'experience'
                             aria-controls={panelId}
                             onClick={() => setActiveRoleId(role.id)}
                         >
-                            <span className="experience-sequence">{String(index + 1).padStart(2, '0')}</span>
                             <span className="experience-identity">
                                 <strong>{role.company}</strong>
                                 <span>{role.title}</span>

@@ -2,31 +2,30 @@
 
 :root {
     color-scheme: dark;
-    --ink: #f7f5ed;
-    --muted: #9696a8;
 
-    .project-dialog {
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-    }
+    --void: #04050a;
+    --panel: rgba(9, 10, 17, 0.9);
+    --raised: rgba(243, 239, 230, 0.05);
+    --line: rgba(243, 239, 230, 0.15);
+    --line-strong: rgba(243, 239, 230, 0.34);
 
-    --void: #020207;
-    --panel: rgba(8, 9, 20, 0.78);
-    --line: rgba(255, 255, 255, 0.13);
-    --hot: #fff9e6;
-    --violet: #8f65ff;
-    --cyan: #41d9ff;
-    --bio: #00ff87;
-    --mono: "SFMono-Regular",
-    "Cascadia Code",
-    "Roboto Mono",
-    monospace;
-    --sans: Inter,
-    ui-sans-serif,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+    --ink: #f3efe6;
+    --ink-soft: #bdbbc2;
+    --ink-quiet: #9291a0;
+    --star: #ffc88d;
+
+    --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace;
+
+    --text-small: 0.8125rem;
+    --text-body: 1rem;
+    --text-lede: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem);
+    --text-title: clamp(2rem, min(4vw, 7vh), 3.75rem);
+    --text-display: clamp(2.375rem, min(5.4vw, 9.5vh), 5.25rem);
+
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
     font-family: var(--sans);
     color: var(--ink);
     background: var(--void);
@@ -55,28 +54,22 @@ button,
 input,
 textarea {
     font: inherit;
+    color: inherit;
 }
 
 button,
 a {
+    color: inherit;
     -webkit-tap-highlight-color: transparent;
 }
 
-a {
-    color: inherit;
-}
-
-button {
-    color: inherit;
-}
-
 ::selection {
-    color: #020207;
-    background: var(--bio);
+    color: var(--void);
+    background: var(--star);
 }
 
 :focus-visible {
-    outline: 2px solid var(--bio);
+    outline: 2px solid var(--star);
     outline-offset: 4px;
 }
 
@@ -87,7 +80,7 @@ button {
     padding: 0;
     margin: -1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
 }
@@ -98,8 +91,8 @@ button {
     top: 12px;
     left: 12px;
     padding: 10px 16px;
-    color: #020207;
-    background: var(--bio);
+    color: var(--void);
+    background: var(--star);
     transform: translateY(-180%);
 }
 
@@ -118,16 +111,5 @@ button {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
-    }
-
-    .project-dialog {
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-    }
-
-    .project-reveal {
-        opacity: 1;
-        transform: none;
-        animation: none !important;
     }
 }

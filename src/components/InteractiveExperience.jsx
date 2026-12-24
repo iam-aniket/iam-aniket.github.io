@@ -1,191 +1,227 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import CosmicCanvas from '../experience/CosmicCanvas'
+import { createSignals, HIGHLIGHT_ALL, HIGHLIGHT_NONE } from '../experience/signals'
 import { useCosmicTimeline } from '../hooks/useCosmicTimeline'
 import { chapters, FEATURED_PROJECT_COUNT, portfolio } from '../data/portfolio'
 import ContactPanel from './ContactPanel'
 import ExperienceTimeline from './ExperienceTimeline'
 import ProjectDialog from './ProjectDialog'
+import Singularity from './Singularity'
 import Terminal from './Terminal'
 
-export default function InteractiveExperience() {
+const ORGANISMS = ['cell', 'colony', 'organism']
+const COLLAPSE_DURATION = 2600
+
+// Evolution runs from the simplest project to the most complex; the data lists the strongest first.
+const evolution = portfolio.projects.slice(0, FEATURED_PROJECT_COUNT).reverse()
+const furtherProjects = portfolio.projects.slice(FEATURED_PROJECT_COUNT)
+const roleWords = portfolio.role.split(' ')
+const roleStart = roleWords.slice(0, -1).join(' ')
+const roleEnd = roleWords.at(-1)
+const organismFor = (index) => ORGANISMS[Math.max(0, ORGANISMS.length - evolution.length) + index] ?? ORGANISMS.at(-1)
+
+function ProjectActions({ project, onInspect }) {
+    const link = project.liveUrl
+        ? { href: project.liveUrl, text: 'Live demo', label: `Open ${project.title} live demo in a new tab` }
+        : { href: project.repo, text: 'Repository', label: `Open ${project.title} repository in a new tab` }
+
+    return (
+        <div className="action-row">
+            <button className="primary-action" type="button" onClick={() => onInspect(project)} aria-label={`Read ${project.title} case study`}>Case study</button>
+            <a className="secondary-action" href={link.href} target="_blank" rel="noreferrer" aria-label={link.label}>{link.text} <span aria-hidden="true">↗</span></a>
+        </div>
+    )
+}
+
+export default function InteractiveExperience({ quality, paused, onFailure }) {
     const rootRef = useRef(null)
-    const singularityRef = useRef(null)
-    const singularityTargetRef = useRef({ x: null, y: null })
+    const bangRef = useRef(null)
+    const signalsRef = useRef(null)
+    if (signalsRef.current === null) signalsRef.current = createSignals()
+
     const [activeChapter, setActiveChapter] = useState(0)
-    const [highlight, setHighlight] = useState(-1)
     const [selectedProject, setSelectedProject] = useState(null)
-    const [showAllProjects, setShowAllProjects] = useState(false)
-    const handleChapterChange = useCallback((chapter) => setActiveChapter(chapter), [])
-    const timelineRef = useCosmicTimeline(rootRef, handleChapterChange)
+    const [showFurther, setShowFurther] = useState(false)
+    const [collapsing, setCollapsing] = useState(false)
     const closeProject = useCallback(() => setSelectedProject(null), [])
-    const hasMoreProjects = portfolio.projects.length > FEATURED_PROJECT_COUNT
-    const visibleProjects = showAllProjects
-        ? portfolio.projects
-        : portfolio.projects.slice(0, FEATURED_PROJECT_COUNT)
+    useCosmicTimeline(rootRef, signalsRef, setActiveChapter)
 
-    useLayoutEffect(() => {
-        const singularity = singularityRef.current
-        if (!singularity) return undefined
+    useEffect(() => {
+        signalsRef.current.paused = paused
+    }, [paused])
 
-        let frameId
-        const measureSingularity = () => {
-            cancelAnimationFrame(frameId)
-            frameId = requestAnimationFrame(() => {
-                const bounds = singularity.getBoundingClientRect()
-                singularityTargetRef.current.x = bounds.left + bounds.width / 2
-                singularityTargetRef.current.y = bounds.top + bounds.height / 2
-            })
-        }
+    function highlight(group) {
+        signalsRef.current.highlight = group
+    }
 
-        const resizeObserver = new ResizeObserver(measureSingularity)
-        resizeObserver.observe(singularity)
-        window.addEventListener('resize', measureSingularity)
-        window.addEventListener('orientationchange', measureSingularity)
-        window.addEventListener('scroll', measureSingularity, { passive: true })
-        measureSingularity()
+    function ignite(charge) {
+        signalsRef.current.shock = { form: 'disk', power: 0.7 + charge * 0.9 }
+        signalsRef.current.ignitedAt = performance.now()
+        bangRef.current.scrollIntoView()
+    }
 
-        return () => {
-            cancelAnimationFrame(frameId)
-            resizeObserver.disconnect()
-            window.removeEventListener('resize', measureSingularity)
-            window.removeEventListener('orientationchange', measureSingularity)
-            window.removeEventListener('scroll', measureSingularity)
-        }
-    }, [])
+    function collapse() {
+        signalsRef.current.collapse = true
+        setCollapsing(true)
+        window.setTimeout(() => {
+            signalsRef.current.collapse = false
+            setCollapsing(false)
+        }, COLLAPSE_DURATION)
+    }
 
-    function ignite() {
-        document.querySelector('#bang')?.scrollIntoView({ behavior: 'smooth' })
+    function runEffect(effect) {
+        if (effect === 'collapse') collapse()
+        else signalsRef.current.shock = { form: 'city', power: 0.7 }
+    }
+
+    // On narrow screens the skills are a swipeable row and the galaxies follow it.
+    function followSkills(event) {
+        const { scrollLeft, scrollWidth, clientWidth } = event.currentTarget
+        const range = scrollWidth - clientWidth
+        const position = range > 0 ? (scrollLeft / range) * (portfolio.skills.length - 1) : 0
+        signalsRef.current.focus = position
+        highlight(Math.round(position))
     }
 
     return (
-        <main ref={rootRef} id="main-content" className="interactive-experience">
-            <CosmicCanvas timelineRef={timelineRef} highlight={highlight} singularityTargetRef={singularityTargetRef} />
+        <main ref={rootRef} id="main-content" className="journey">
+            <CosmicCanvas quality={quality} signalsRef={signalsRef} onFailure={onFailure} />
 
-            <nav className="era-nav" aria-label="Cosmic timeline">
+            <nav className="rail" aria-label="Cosmic timeline">
                 <ol>
                     {chapters.map((chapter, index) => (
-                        <li key={chapter.id} className={activeChapter === index ? 'is-active' : ''}>
-                            <a href={`#${chapter.id}`}><span>{chapter.number}</span>{chapter.label}</a>
+                        <li key={chapter.id} className={index === activeChapter ? 'is-active' : index < activeChapter ? 'is-past' : ''}>
+                            <a href={`#${chapter.id}`} aria-current={index === activeChapter ? 'step' : undefined}>
+                                <span className="rail-label">{chapter.label}</span>
+                                <span className="rail-track" aria-hidden="true" />
+                            </a>
                         </li>
                     ))}
                 </ol>
             </nav>
 
-            <section id="origin" data-era="0" className="era era-origin" aria-labelledby="origin-title">
-                <button ref={singularityRef} className="singularity" type="button" onClick={ignite} onKeyDown={(event) => event.key === ' ' && ignite()}>
-                    <span className="singularity-core" aria-hidden="true" />
-                    <span className="singularity-label">Click or press Space to ignite</span>
-                </button>
-                <div className="origin-copy" data-reveal>
-                    <p className="section-kicker">T−00 · Before the first commit</p>
-                    <h1 id="origin-title">Everything begins<br />with a <em>single point.</em></h1>
-                    <p>Scroll is time. Curiosity is the catalyst.</p>
-                </div>
-            </section>
-
-            <section id="bang" data-era="1" className="era era-bang" aria-labelledby="bang-title">
-                <div className="chapter-copy chapter-copy--left" data-reveal>
-                    <p className="section-kicker">Era 01 · The Big Bang</p>
-                    <h2 id="bang-title">{portfolio.name}<br /><em>// {portfolio.role}</em></h2>
-                    <p>{portfolio.intro}</p>
-                    <div className="chapter-meta"><span>Origin: Hello World</span><span>Status: Expanding</span></div>
-                </div>
-            </section>
-
-            <section id="skills" data-era="2" className="era era-skills" aria-labelledby="skills-title">
-                <div className="chapter-heading" data-reveal>
-                    <p className="section-kicker">Era 02 · Matter learns to organize</p>
-                    <h2 id="skills-title">Cosmic dust becomes <em>capability.</em></h2>
-                </div>
-                <div className="skill-orbits">
-                    {portfolio.skills.map((skill, index) => (
-                        <button
-                            key={skill.id}
-                            className="skill-orbit"
-                            type="button"
-                            onPointerEnter={() => setHighlight(index)}
-                            onPointerLeave={() => setHighlight(-1)}
-                            onFocus={() => setHighlight(index)}
-                            onBlur={() => setHighlight(-1)}
-                            data-reveal
-                        >
-                            <span className="orbit-index">{skill.index}</span>
-                            <strong>{skill.title}</strong>
-                            <small>{skill.subtitle}</small>
-                            <span className="orbit-detail">{skill.description}</span>
-                            <span className="tag-list">{skill.tools.map((tool) => <span key={tool}>{tool}</span>)}</span>
-                        </button>
-                    ))}
-                </div>
-            </section>
-
-            <section id="projects" data-era="3" className="era era-projects" aria-labelledby="projects-title">
-                <div className="chapter-heading" data-reveal>
-                    <p className="section-kicker">Era 03 · From simple code to complex systems</p>
-                    <h2 id="projects-title">Ideas evolve into <em>systems.</em></h2>
-                    <p>Select an organism to inspect its architecture.</p>
-                </div>
-                <div className="organism-list" id="interactive-project-list">
-                    {visibleProjects.map((project, index) => (
-                        <article
-                            key={project.id}
-                            className={`organism-card${index >= FEATURED_PROJECT_COUNT ? ' project-reveal' : ''}`}
-                            data-reveal
-                        >
-                            <div className="organism-summary">
-                                <span className="organism-number">{String(index + 1).padStart(2, '0')}</span>
-                                <span><small>{project.stage}</small><strong>{project.title}</strong><em>{project.metric}</em></span>
-                            </div>
-                            <div className="organism-actions">
-                                {project.liveUrl ? (
-                                    <>
-                                        <a className="project-action project-action--primary" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} live demo in a new tab`}>Live demo <span aria-hidden="true">↗</span></a>
-                                        <button className="project-action project-action--secondary" type="button" onClick={() => setSelectedProject(project)} aria-label={`Read ${project.title} case study`}>Case study <span aria-hidden="true">＋</span></button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <button className="project-action project-action--primary" type="button" onClick={() => setSelectedProject(project)} aria-label={`Read ${project.title} case study`}>Case study <span aria-hidden="true">＋</span></button>
-                                        <a className="project-action project-action--secondary" href={project.repo} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} repository in a new tab`}>Repository <span aria-hidden="true">↗</span></a>
-                                    </>
-                                )}
-                            </div>
-                        </article>
-                    ))}
-                    {hasMoreProjects && (
-                        <button
-                            className="projects-toggle"
-                            type="button"
-                            aria-expanded={showAllProjects}
-                            aria-controls="interactive-project-list"
-                            onClick={() => setShowAllProjects((current) => !current)}
-                        >
-                            <span>{showAllProjects ? 'Show less' : `View all ${portfolio.projects.length} projects`}</span>
-                            <span aria-hidden="true">{showAllProjects ? '−' : '+'}</span>
-                        </button>
-                    )}
-                </div>
-            </section>
-
-            <section id="contact" data-era="4" className="era era-contact" aria-labelledby="contact-title">
-                <div className="civilization-content">
-                    <div className="civilization-experience" data-reveal>
-                        <p className="section-kicker">Era 04 · Present day</p>
-                        <div className="chapter-heading">
-                            <h2 id="contact-title">Experience becomes <em>perspective.</em></h2>
-                            <p>Professional evolution across products, platforms, and teams.</p>
-                        </div>
-                        <ExperienceTimeline experience={portfolio.experience} idPrefix="interactive-experience" />
+            <section id="origin" data-era="0" data-form="disk" className="era era--origin" aria-labelledby="origin-title">
+                <div className="stage">
+                    <div className="origin-copy" data-origin-copy>
+                        <h1 id="origin-title">Everything begins with a <em>single point.</em></h1>
+                        <p>Scroll is time. Curiosity is the catalyst.</p>
                     </div>
-                    <div className="civilization-panel" data-reveal>
-                        <div className="chapter-heading">
-                            <p className="section-kicker">Open channel · The next epoch</p>
-                            <h2>Build the <em>next future.</em></h2>
-                            <p>The universe is still expanding. Let’s make the next system worth inhabiting.</p>
+                    <div className="origin-control" data-origin-copy>
+                        <Singularity signalsRef={signalsRef} onIgnite={ignite} />
+                    </div>
+                </div>
+            </section>
+
+            <section ref={bangRef} id="bang" data-era="1" className="era" aria-labelledby="bang-title">
+                <div className="scene scene--light" data-form="binary" data-scene>
+                    <div className="stage">
+                        <div className="bang-copy">
+                            <h2 id="bang-title" data-ignite>Hello, <em>world.</em></h2>
+                            <p data-reveal>The first light of any universe, and the first line of any engineer.</p>
                         </div>
-                        <div className="civilization-grid">
-                            <Terminal />
-                            <ContactPanel email={portfolio.email} socials={portfolio.socials} compact />
+                    </div>
+                </div>
+                <div className="scene" data-form="horizon" data-scene>
+                    <div className="stage">
+                        <div className="bang-copy">
+                            <h2 data-ignite><span className="sr-only">{portfolio.name}, </span>{roleStart} <em>{roleEnd}</em></h2>
+                            <p data-reveal>{portfolio.intro}</p>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="skills" data-era="2" data-form="galaxies" data-scene className="era era--skills" aria-labelledby="skills-title">
+                <div className="stage">
+                    <h2 id="skills-title" data-reveal>Cosmic dust becomes <em>capability.</em></h2>
+                    <div className="skill-row" onScroll={followSkills}>
+                        {portfolio.skills.map((skill, index) => (
+                            <article
+                                key={skill.id}
+                                className="skill"
+                                style={{ '--tint': skill.color }}
+                                onPointerEnter={() => highlight(index)}
+                                onPointerLeave={() => highlight(HIGHLIGHT_NONE)}
+                                data-reveal
+                            >
+                                <h3>{skill.title}</h3>
+                                <p>{skill.description}</p>
+                                <ul className="tag-list">{skill.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            <section id="projects" data-era="3" className="era" aria-labelledby="projects-title">
+                <div className="scene scene--intro" data-form="helix" data-scene>
+                    <div className="stage">
+                        <div className="scene-copy">
+                            <h2 id="projects-title" data-reveal>Ideas evolve into <em>systems.</em></h2>
+                            <p className="lede" data-reveal>Each project grew from the one before it, from a single cell to a complex organism.</p>
+                        </div>
+                    </div>
+                </div>
+
+                {evolution.map((project, index) => (
+                    <article key={project.id} className="scene" data-form={organismFor(index)} data-scene aria-labelledby={`project-${project.id}`}>
+                        <div className="stage">
+                            <div
+                                className="scene-copy"
+                                onPointerEnter={() => highlight(HIGHLIGHT_ALL)}
+                                onPointerLeave={() => highlight(HIGHLIGHT_NONE)}
+                                onFocus={() => highlight(HIGHLIGHT_ALL)}
+                                onBlur={() => highlight(HIGHLIGHT_NONE)}
+                            >
+                                <p className="label" data-reveal>{project.stage}</p>
+                                <h3 id={`project-${project.id}`} data-reveal>{project.title}</h3>
+                                <p className="lede" data-reveal>{project.summary}</p>
+                                <p className="metric" data-reveal>{project.metric}</p>
+                                <div data-reveal><ProjectActions project={project} onInspect={setSelectedProject} /></div>
+                            </div>
+                        </div>
+                    </article>
+                ))}
+
+                {furtherProjects.length > 0 && (
+                    <div className="further">
+                        <button
+                            className="secondary-action"
+                            type="button"
+                            aria-expanded={showFurther}
+                            aria-controls="further-projects"
+                            onClick={() => setShowFurther((current) => !current)}
+                        >
+                            {showFurther ? 'Show fewer projects' : `Show ${furtherProjects.length} more`}
+                        </button>
+                        <div id="further-projects" hidden={!showFurther}>
+                            {furtherProjects.map((project) => (
+                                <article key={project.id} className="further-project">
+                                    <div><h3>{project.title}</h3><p>{project.summary}</p></div>
+                                    <ProjectActions project={project} onInspect={setSelectedProject} />
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </section>
+
+            <section id="contact" data-era="4" data-form="city" className={`era era--contact${collapsing ? ' is-collapsing' : ''}`} aria-labelledby="contact-title">
+                <div className="skyline-copy" data-scene>
+                    <h2 id="contact-title" data-reveal>Experience becomes <em>perspective.</em></h2>
+                    <p className="lede" data-reveal>Every light is a decision someone made. These are the places I made mine.</p>
+                </div>
+                <div className="panel" data-scene>
+                    <div data-reveal><ExperienceTimeline experience={portfolio.experience} idPrefix="interactive-experience" /></div>
+                </div>
+                <div className="panel panel--contact" data-scene>
+                    <div className="panel-heading" data-reveal>
+                        <h2>Build the <em>next one.</em></h2>
+                        <p className="lede">Send a message and the city folds back into a single point, ready to begin again.</p>
+                    </div>
+                    <div className="contact-grid" data-reveal>
+                        <ContactPanel email={portfolio.email} socials={portfolio.socials} onSend={collapse} />
+                        <Terminal onEffect={runEffect} />
                     </div>
                 </div>
             </section>
