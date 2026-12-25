@@ -8,7 +8,7 @@ export const portfolio = {
         'Portfolio of Aniket, a Software Engineer 2 at Microsoft in Bengaluru. See his Android, Mac and blockchain projects, experience and contact details.',
     intro:
         'I’m a Software Engineer 2 at Microsoft in Bengaluru. In my own time I build apps that keep your data on your own device.',
-    email: 'aniketgray@gmail.com',
+    email: 'aniketwf@gmail.com',
     location: 'Bengaluru, India',
     // Point this at a PDF in /public to turn the "See experience" button into a résumé link.
     resumeUrl: '#resume',
