@@ -34,15 +34,17 @@ const horizon = (y, edge, scale, radius) => ({
     groups: [{ x: 0, y, z: 0, scale, tilt: [0, 0] }, { x: 0, y: edge - radius, z: 0, scale: radius, tilt: [0, 0] }],
 })
 
+/** Matches the portrait layout in App.css. */
+export const isPortrait = (aspect) => aspect < 0.95
+
 /**
  * Places a form in world units so it sits beside its copy. The copy is pinned while a form holds,
  * so these positions line up with the stage layout in App.css.
  */
 export function layoutForm(form, { width, height, aspect = 0.2, focus = 0 }) {
-    const portrait = width / height < 0.95
     const wordScale = (share, limit) => Math.min(width * share, limit, (height * 0.3) / aspect)
 
-    if (portrait) {
+    if (isPortrait(width / height)) {
         switch (form) {
             case 'disk': return single(0, -height * 0.13, width * 0.4, [0.36, -0.12])
             case 'binary': return single(0, height * 0.12, width * 0.41, [0.35, -0.2])

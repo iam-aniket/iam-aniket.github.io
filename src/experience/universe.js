@@ -31,7 +31,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
-import { FORM_KIND, FORM_MOTION, FORM_SKY, layoutForm } from './formLayout'
+import { FORM_KIND, FORM_MOTION, FORM_SKY, isPortrait, layoutForm } from './formLayout'
 import { createFormLibrary } from './forms'
 import { horizonFragmentShader, horizonVertexShader } from './horizonShaders'
 import { particleFragmentShader, particleVertexShader, skyFragmentShader, skyVertexShader } from './renderShaders'
@@ -44,7 +44,6 @@ const GROUPS = [0, 1, 2]
 const SLOW_FRAME = 1 / 42
 const PROBE_FRAMES = 12
 const FRAMES_PER_SAMPLE = 75
-const BLOOM_STRENGTH = 0.42
 
 const damp = (current, target, rate, delta) => MathUtils.damp(current, target, rate, delta)
 const { clamp, lerp, smoothstep } = MathUtils
@@ -170,7 +169,7 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         uFlashPower: { value: 0 },
     }
     const skyMaterial = new ShaderMaterial({
-        defines: { SKY_OCTAVES: quality.bloom ? 5 : 3 },
+        defines: { SKY_OCTAVES: quality.skyOctaves },
         uniforms: skyUniforms,
         vertexShader: skyVertexShader,
         fragmentShader: skyFragmentShader,
@@ -209,8 +208,8 @@ export function createUniverse({ container, quality, signals, name, skillColors,
     scene.add(sky, horizon, particles)
 
     const composer = new EffectComposer(renderer)
-    const bloom = quality.bloom ? new UnrealBloomPass(new Vector2(1, 1), BLOOM_STRENGTH, 0.72, 0.22) : null
-    const passes = [new RenderPass(scene, camera), bloom, new OutputPass()].filter(Boolean)
+    const bloom = new UnrealBloomPass(new Vector2(1, 1), quality.glow, 0.72, 0.22)
+    const passes = [new RenderPass(scene, camera), bloom, new OutputPass()]
     passes.forEach((pass) => composer.addPass(pass))
 
     const textures = new Map()
@@ -230,12 +229,13 @@ export function createUniverse({ container, quality, signals, name, skillColors,
     }
 
     const world = { width: 1, height: 2 * CAMERA_DISTANCE * Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) }
-    const degraded = { level: 0, pixelRatio: quality.pixelRatio }
+    let maxPixelRatio = quality.pixelRatio
+    let stepsTaken = 0
 
     function resize() {
         const { clientWidth, clientHeight } = container
         if (!clientWidth || !clientHeight) return
-        const pixelRatio = Math.min(window.devicePixelRatio, degraded.pixelRatio)
+        const pixelRatio = Math.min(window.devicePixelRatio, maxPixelRatio, Math.sqrt((quality.maxPixels ?? Infinity) / (clientWidth * clientHeight)))
         renderer.setPixelRatio(pixelRatio)
         renderer.setSize(clientWidth, clientHeight)
         composer.setPixelRatio(pixelRatio)
@@ -246,9 +246,9 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         skyUniforms.uAspect.value = camera.aspect
         // Slightly larger than the view, so pointer parallax never shows its edge.
         horizon.scale.set(world.width * 0.6, world.height * 0.6, 1)
-        // Fewer particles need larger points to cover the same shape.
-        const coverage = Math.sqrt(102400 / count)
-        particleUniforms.uPointScale.value = (clientHeight / 900) * pixelRatio * 7.2 * Math.min(coverage, 1.45)
+        // Fewer particles need larger points to cover the same shape, and the smaller portrait shapes need finer ones.
+        const coverage = Math.min(Math.sqrt(102400 / count), 1.45) * (isPortrait(camera.aspect) ? 0.68 : 1)
+        particleUniforms.uPointScale.value = (clientHeight / 900) * pixelRatio * 7.2 * coverage
     }
 
     const pointer = { active: false, x: 0, y: 0, lastX: 0, lastY: 0 }
@@ -317,7 +317,7 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         // Drawn once at the start so its shader is compiled before it is needed.
         horizon.visible = isPresent || isFirstFrame
         if (!isPresent) {
-            if (bloom) bloom.strength = BLOOM_STRENGTH
+            bloom.strength = quality.glow
             return
         }
 
@@ -334,7 +334,7 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         horizonUniforms.uRadius.value = planet.scale
         horizonUniforms.uDawn.value = dawn
         // Full bloom turns the fine letters into a neon sign and fogs the dark side of the planet.
-        if (bloom) bloom.strength = lerp(BLOOM_STRENGTH, 0.05, dawn)
+        bloom.strength = lerp(quality.glow, 0.05, dawn)
 
         const wanted = pointer.active ? clamp(pointer.x, -1, 1) * 0.34 : 0.26 * Math.sin(shared.uTime.value * 0.2)
         if (!signals.paused) horizonUniforms.uSun.value = damp(horizonUniforms.uSun.value, wanted, 1.5, delta)
@@ -358,17 +358,16 @@ export function createUniverse({ container, quality, signals, name, skillColors,
     }
 
     function lowerQuality() {
-        degraded.level += 1
-        if (degraded.level === 1) degraded.pixelRatio = Math.min(degraded.pixelRatio, 1.2)
-        if (degraded.level === 2 && bloom) bloom.enabled = false
-        if (degraded.level === 3) {
-            degraded.pixelRatio = 1
-            // Particles are stored in random order, so drawing fewer thins every form evenly.
-            particleGeometry.setDrawRange(0, Math.floor(count * 0.55))
-        }
+        const { pixelRatio = maxPixelRatio, bloom: keepsBloom = true, share } = quality.steps[stepsTaken]
+        stepsTaken += 1
+        maxPixelRatio = pixelRatio
+        if (!keepsBloom) bloom.enabled = false
+        // Particles are stored in random order, so drawing fewer thins every form evenly.
+        if (share) particleGeometry.setDrawRange(0, Math.floor(count * share))
         resize()
     }
 
+    let isPreparing = true
     let sample = []
     let average = 0
     let slowFrame = SLOW_FRAME
@@ -379,6 +378,8 @@ export function createUniverse({ container, quality, signals, name, skillColors,
      * so quality only drops if the display refreshes faster when nothing is drawn.
      */
     function watchFrameRate(delta) {
+        // Building the later forms causes a few slow frames that say nothing about the graphics card.
+        if (isPreparing) return false
         if (probe) {
             probe.push(delta)
             if (probe.length < PROBE_FRAMES) return true
@@ -394,7 +395,7 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         average = sample.reduce((sum, value) => sum + value, 0) / sample.length
         sample = []
         if (average < 1 / 50) slowFrame = SLOW_FRAME
-        if (average > slowFrame && degraded.level < 3) probe = []
+        if (average > slowFrame && stepsTaken < quality.steps.length) probe = []
         return Boolean(probe)
     }
 
@@ -419,7 +420,7 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         focus.value = damp(focus.value, signals.focus, 7, delta)
         shared.uMix.value = signals.mix
         const exposure = lerp(FORM_MOTION[signals.from].exposure, FORM_MOTION[signals.to].exposure, signals.mix)
-        particleUniforms.uBrightness.value = exposure * (quality.bloom ? 0.62 : 0.8)
+        particleUniforms.uBrightness.value = exposure * (bloom.enabled ? 0.62 : 0.8)
         skyUniforms.uDrift.value = window.scrollY / window.innerHeight / 6
 
         GROUPS.forEach((group) => {
@@ -453,7 +454,10 @@ export function createUniverse({ container, quality, signals, name, skillColors,
     let idleTimer = 0
     function prepareNextForm() {
         const next = library.names.find((form) => !textures.has(form))
-        if (!next) return
+        if (!next) {
+            isPreparing = false
+            return
+        }
         texturesFor(next)
         idleTimer = window.setTimeout(prepareNextForm, 60)
     }

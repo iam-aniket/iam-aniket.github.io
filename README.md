@@ -22,7 +22,7 @@ There is also a terminal at the end. Try `help`, `ignite` or `collapse`.
 
 Up to 102,400 particles are simulated on the graphics card. Each one has a position and a speed, and is pulled towards its place in the next shape. Scrolling changes the shape, and the particles fly there.
 
-- **Phones** get a lighter version with 20,736 particles.
+- **Phones** get a lighter version with 65,536 particles, drawn at the screen's full resolution.
 - **Slower devices** drop to a lower quality automatically.
 - **Visitors who prefer reduced motion**, and devices that can't run the 3D view, get a simple page with the same projects, skills and experience.
 

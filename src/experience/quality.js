@@ -1,7 +1,13 @@
+const DESKTOP_STEPS = [{ pixelRatio: 1.2 }, { bloom: false }, { pixelRatio: 1, share: 0.55 }]
+
+/**
+ * `steps` are applied one at a time when a device cannot keep up; `share` is the part of the particles still drawn.
+ * `maxPixels` keeps tablets, which share the phone tier, from drawing far more than a phone does.
+ */
 const TIERS = {
-    phone: { size: 144, pixelRatio: 1.5, bloom: false, letterDetail: 896 },
-    modest: { size: 224, pixelRatio: 1.5, bloom: true, letterDetail: 1280 },
-    full: { size: 320, pixelRatio: 1.75, bloom: true, letterDetail: 1536 },
+    phone: { size: 256, pixelRatio: 3, maxPixels: 4e6, glow: 0.22, skyOctaves: 3, letterDetail: 1152, steps: [{ pixelRatio: 2 }, { bloom: false }, { pixelRatio: 1.5, share: 0.6 }] },
+    modest: { size: 224, pixelRatio: 1.5, glow: 0.42, skyOctaves: 5, letterDetail: 1280, steps: DESKTOP_STEPS },
+    full: { size: 320, pixelRatio: 1.75, glow: 0.42, skyOctaves: 5, letterDetail: 1536, steps: DESKTOP_STEPS },
 }
 
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|software|basic render/i
