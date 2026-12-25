@@ -611,6 +611,9 @@ p {
     border: 0;
     background: none;
     text-align: left;
+}
+
+button.experience-trigger {
     cursor: pointer;
 }
 
@@ -626,7 +629,7 @@ p {
     transition: color 0.25s;
 }
 
-.experience-trigger:hover strong,
+button.experience-trigger:hover strong,
 .experience-role.is-active strong {
     color: var(--star);
 }

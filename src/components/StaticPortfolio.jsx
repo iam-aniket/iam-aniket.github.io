@@ -32,10 +32,10 @@ export default function StaticPortfolio({ reason }) {
                             <div>
                                 <h3>{project.title}</h3>
                                 <p className="lede">{project.summary}</p>
-                                <p className="metric">{project.metric}</p>
+                                <p className="metric">{project.standout}</p>
                                 <div className="action-row">
-                                    {project.liveUrl && <a className="primary-action" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} live demo in a new tab`}>Live demo <span aria-hidden="true">↗</span></a>}
-                                    <a className="secondary-action" href={project.repo} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} repository in a new tab`}>Repository <span aria-hidden="true">↗</span></a>
+                                    {project.liveUrl && <a className="primary-action" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`${project.liveLabel}: ${project.title}, opens in a new tab`}>{project.liveLabel} <span aria-hidden="true">↗</span></a>}
+                                    <a className="secondary-action" href={project.repo} target="_blank" rel="noreferrer" aria-label={`View ${project.title} on GitHub, opens in a new tab`}>View on GitHub <span aria-hidden="true">↗</span></a>
                                 </div>
                             </div>
                             <div>

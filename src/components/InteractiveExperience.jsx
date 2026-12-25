@@ -22,13 +22,13 @@ const organismFor = (index) => ORGANISMS[Math.max(0, ORGANISMS.length - evolutio
 
 function ProjectActions({ project, onInspect }) {
     const link = project.liveUrl
-        ? { href: project.liveUrl, text: 'Live demo', label: `Open ${project.title} live demo in a new tab` }
-        : { href: project.repo, text: 'Repository', label: `Open ${project.title} repository in a new tab` }
+        ? { href: project.liveUrl, text: project.liveLabel }
+        : { href: project.repo, text: 'View on GitHub' }
 
     return (
         <div className="action-row">
-            <button className="primary-action" type="button" onClick={() => onInspect(project)} aria-label={`Read ${project.title} case study`}>Case study</button>
-            <a className="secondary-action" href={link.href} target="_blank" rel="noreferrer" aria-label={link.label}>{link.text} <span aria-hidden="true">↗</span></a>
+            <button className="primary-action" type="button" onClick={() => onInspect(project)} aria-label={`Read more about ${project.title}`}>Read more</button>
+            <a className="secondary-action" href={link.href} target="_blank" rel="noreferrer" aria-label={`${link.text}: ${project.title}, opens in a new tab`}>{link.text} <span aria-hidden="true">↗</span></a>
         </div>
     )
 }
@@ -158,7 +158,7 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
                     <div className="stage">
                         <div className="scene-copy">
                             <h2 id="projects-title" data-reveal>Ideas evolve into <em>systems.</em></h2>
-                            <p className="lede" data-reveal>Each project grew from the one before it, from a single cell to a complex organism.</p>
+                            <p className="lede" data-reveal>{portfolio.projectsIntro}</p>
                         </div>
                     </div>
                 </div>
@@ -176,7 +176,7 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
                                 <p className="label" data-reveal>{project.stage}</p>
                                 <h3 id={`project-${project.id}`} data-reveal>{project.title}</h3>
                                 <p className="lede" data-reveal>{project.summary}</p>
-                                <p className="metric" data-reveal>{project.metric}</p>
+                                <p className="metric" data-reveal>{project.standout}</p>
                                 <div data-reveal><ProjectActions project={project} onInspect={setSelectedProject} /></div>
                             </div>
                         </div>
