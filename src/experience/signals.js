@@ -7,6 +7,9 @@ export function createSignals() {
         from: 'disk',
         to: 'disk',
         mix: 0,
+        // Screens scrolled past the point where each form is complete; negative before it.
+        fromTravel: 0,
+        toTravel: 0,
         scrollSpeed: 0,
         highlight: HIGHLIGHT_NONE,
         focus: 0,

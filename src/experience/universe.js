@@ -266,8 +266,10 @@ export function createUniverse({ container, quality, signals, name, skillColors,
     const euler = new Euler()
     const rotation = new Matrix4()
     const focus = { value: 0 }
+    let sunAngle = 0
+    const turnWithScroll = (form, travel) => (FORM_MOTION[form].twist ?? 0) * clamp(travel, -1, 1)
 
-    function applyForm(form, slot, delta, energy) {
+    function applyForm(form, slot, delta, energy, travel) {
         const data = texturesFor(form)
         const motion = FORM_MOTION[form]
         const { groups } = layoutForm(form, { ...world, aspect: data.aspect, focus: focus.value })
@@ -279,7 +281,7 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         GROUPS.forEach((group) => {
             const placement = groups[group] ?? groups[0]
             data.spin[group] = (data.spin[group] + motion.spin * (1 + energy[group] * 2.2) * delta) % (Math.PI * 2)
-            const angle = data.spin[group] + (motion.sway ?? 0) * Math.sin(shared.uTime.value * 0.35)
+            const angle = data.spin[group] + (motion.sway ?? 0) * Math.sin(shared.uTime.value * 0.35) + (form === 'horizon' ? 0 : turnWithScroll(form, travel))
             euler.set(placement.tilt[0], angle, placement.tilt[1], 'ZXY')
             rotation.makeRotationFromEuler(euler)
             simulationUniforms[`uMatrix${slot}`].value[group].setFromMatrix4(rotation).multiplyScalar(placement.scale)
@@ -337,7 +339,9 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         bloom.strength = lerp(quality.glow, 0.05, dawn)
 
         const wanted = pointer.active ? clamp(pointer.x, -1, 1) * 0.34 : 0.26 * Math.sin(shared.uTime.value * 0.2)
-        if (!signals.paused) horizonUniforms.uSun.value = damp(horizonUniforms.uSun.value, wanted, 1.5, delta)
+        if (!signals.paused) sunAngle = damp(sunAngle, wanted, 1.5, delta)
+        // The planet cannot turn without tilting the name, so the sun moves along its edge instead.
+        horizonUniforms.uSun.value = sunAngle + turnWithScroll('horizon', isLeaving ? signals.fromTravel : signals.toTravel)
     }
 
     function updateEvents(delta) {
@@ -432,8 +436,8 @@ export function createUniverse({ container, quality, signals, name, skillColors,
         updatePointer(delta)
         updateEvents(delta)
         updateHorizon(delta, simulationUniforms.uSnap.value === 1)
-        applyForm(signals.from, 'A', ambient, energy)
-        applyForm(signals.to, 'B', signals.to === signals.from ? 0 : ambient, energy)
+        applyForm(signals.from, 'A', ambient, energy, signals.fromTravel)
+        applyForm(signals.to, 'B', signals.to === signals.from ? 0 : ambient, energy, signals.toTravel)
 
         const steps = delta > 1 / 45 ? 2 : 1
         simulationUniforms.uDelta.value = delta / steps

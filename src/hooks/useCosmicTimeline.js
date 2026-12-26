@@ -27,7 +27,7 @@ function restoreScroll() {
 
 /**
  * Drives the particle forms and the page reveals from scroll.
- * Elements with `data-form` mark where a form is complete; it then holds until shortly before the next one.
+ * Elements with `data-form` mark where a form is complete. It then turns with the scroll until the next one starts to gather.
  */
 export function useCosmicTimeline(rootRef, signalsRef, onChapterChange) {
     useLayoutEffect(() => {
@@ -71,6 +71,8 @@ export function useCosmicTimeline(rootRef, signalsRef, onChapterChange) {
             signals.from = current.form
             signals.to = next.form
             signals.mix = mix
+            signals.fromTravel = (scroll - current.top) / viewport
+            signals.toTravel = (scroll - next.top) / viewport
             signals.scrollSpeed = scrollSpeed / 4000
 
             const chapter = lastIndexBefore(scroll + viewport / 2, chapters)
@@ -123,7 +125,7 @@ export function useCosmicTimeline(rootRef, signalsRef, onChapterChange) {
                     filter: 'blur(0px)',
                     ease: 'power1.out',
                     stagger: { each: 0.09, from: 'random' },
-                    scrollTrigger: { trigger: heading.closest('[data-scene]'), start: 'top 55%', end: 'top 4%', scrub: 0.5 },
+                    scrollTrigger: { trigger: heading.closest('[data-scene]'), start: 'top 55%', end: 'top 4%', scrub: 0.25 },
                 })
             })
 
@@ -133,7 +135,7 @@ export function useCosmicTimeline(rootRef, signalsRef, onChapterChange) {
                     y: 0,
                     stagger: 0.1,
                     ease: 'power2.out',
-                    scrollTrigger: { trigger: scene, start: 'top 60%', end: 'top 6%', scrub: 0.4 },
+                    scrollTrigger: { trigger: scene, start: 'top 60%', end: 'top 6%', scrub: 0.25 },
                 })
 
                 const stage = scene.querySelector('.stage')
@@ -142,7 +144,7 @@ export function useCosmicTimeline(rootRef, signalsRef, onChapterChange) {
                     opacity: 0,
                     ease: 'none',
                     immediateRender: false,
-                    scrollTrigger: { trigger: scene, start: 'bottom 88%', end: 'bottom 48%', scrub: true },
+                    scrollTrigger: { trigger: scene, start: 'bottom 97%', end: 'bottom 68%', scrub: true },
                 })
             })
         }, root)

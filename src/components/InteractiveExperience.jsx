@@ -113,7 +113,7 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
             </section>
 
             <section ref={bangRef} id="bang" data-era="1" className="era" aria-labelledby="bang-title">
-                <div className="scene scene--light" data-form="binary" data-scene>
+                <div className="scene" data-form="binary" data-scene>
                     <div className="stage">
                         <div className="bang-copy">
                             <h2 id="bang-title" data-ignite>Hello, <em>world.</em></h2>
@@ -154,7 +154,7 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
             </section>
 
             <section id="projects" data-era="3" className="era" aria-labelledby="projects-title">
-                <div className="scene scene--intro" data-form="helix" data-scene>
+                <div className="scene" data-form="helix" data-scene>
                     <div className="stage">
                         <div className="scene-copy">
                             <h2 id="projects-title" data-reveal>Ideas evolve into <em>systems.</em></h2>

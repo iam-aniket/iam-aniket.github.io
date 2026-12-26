@@ -279,20 +279,11 @@ p {
     height: 108vh;
 }
 
-.era--skills {
-    min-height: 185vh;
-}
-
+/* How far a stage stays pinned. Longer than this and scrolling starts to feel broken. */
+.era--skills,
 .scene {
-    min-height: 170vh;
-}
-
-.scene--intro {
-    min-height: 150vh;
-}
-
-.scene--light {
-    min-height: 155vh;
+    min-height: 115vh;
+    min-height: calc(100svh + 15vh);
 }
 
 .origin-copy {

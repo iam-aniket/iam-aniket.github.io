@@ -1,16 +1,19 @@
 /** How the simulation animates a form; matches the `kind` checks in the simulation shader. */
 export const FORM_KIND = { disk: 1, cell: 2, colony: 2, organism: 3, city: 4, binary: 5, horizon: 6 }
 
-/** `exposure` balances forms that pack many particles together against ones that spread them out. */
+/**
+ * `exposure` balances forms that pack many particles together against ones that spread them out.
+ * `twist` is how far a form turns, in radians, for each screen scrolled, so scrolling always has a visible effect.
+ */
 export const FORM_MOTION = {
     disk: { spin: 0, exposure: 0.3 },
-    binary: { spin: 0, sway: 0.3, exposure: 0.5 },
-    horizon: { spin: 0, exposure: 0.5 },
-    galaxies: { spin: 0.16, exposure: 0.8 },
-    helix: { spin: 0.32, exposure: 0.72 },
-    cell: { spin: 0.13, exposure: 0.95 },
-    colony: { spin: 0.15, exposure: 1 },
-    organism: { spin: 0.12, exposure: 0.8 },
+    binary: { spin: 0, sway: 0.3, twist: 1, exposure: 0.5 },
+    horizon: { spin: 0, twist: 0.7, exposure: 0.5 },
+    galaxies: { spin: 0.16, twist: 1.6, exposure: 0.8 },
+    helix: { spin: 0.32, twist: 2.4, exposure: 0.72 },
+    cell: { spin: 0.13, twist: 1.6, exposure: 0.95 },
+    colony: { spin: 0.15, twist: 1.6, exposure: 1 },
+    organism: { spin: 0.12, twist: 1.4, exposure: 0.8 },
     city: { spin: 0, sway: 0.22, exposure: 2.3 },
 }
 
