@@ -44,6 +44,12 @@ p {
     font-size: var(--text-small);
 }
 
+/* Says plainly what a section is, above its more poetic heading. */
+.section-label {
+    margin-bottom: 12px;
+    font-size: var(--text-lede);
+}
+
 .metric {
     padding-left: 16px;
     border-left: 2px solid var(--star);

@@ -87,7 +87,7 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
         <main ref={rootRef} id="main-content" className="journey">
             <CosmicCanvas quality={quality} signalsRef={signalsRef} onFailure={onFailure} />
 
-            <nav className="rail" aria-label="Cosmic timeline">
+            <nav className="rail" aria-label="Sections">
                 <ol>
                     {chapters.map((chapter, index) => (
                         <li key={chapter.id} className={index === activeChapter ? 'is-active' : index < activeChapter ? 'is-past' : ''}>
@@ -133,7 +133,10 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
 
             <section id="skills" data-era="2" data-form="galaxies" data-scene className="era era--skills" aria-labelledby="skills-title">
                 <div className="stage">
-                    <h2 id="skills-title" data-reveal>Cosmic dust becomes <em>capability.</em></h2>
+                    <div data-reveal>
+                        <p className="section-label">My expertise</p>
+                        <h2 id="skills-title">Cosmic dust becomes <em>capability.</em></h2>
+                    </div>
                     <div className="skill-row" onScroll={followSkills}>
                         {portfolio.skills.map((skill, index) => (
                             <article
@@ -157,7 +160,10 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
                 <div className="scene" data-form="helix" data-scene>
                     <div className="stage">
                         <div className="scene-copy">
-                            <h2 id="projects-title" data-reveal>Ideas evolve into <em>systems.</em></h2>
+                            <div data-reveal>
+                                <p className="section-label">My projects</p>
+                                <h2 id="projects-title">Ideas evolve into <em>systems.</em></h2>
+                            </div>
                             <p className="lede" data-reveal>{portfolio.projectsIntro}</p>
                         </div>
                     </div>
@@ -208,7 +214,10 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
 
             <section id="contact" data-era="4" data-form="city" className={`era era--contact${collapsing ? ' is-collapsing' : ''}`} aria-labelledby="contact-title">
                 <div className="skyline-copy" data-scene>
-                    <h2 id="contact-title" data-reveal>Experience becomes <em>perspective.</em></h2>
+                    <div data-reveal>
+                        <p className="section-label">My experience</p>
+                        <h2 id="contact-title">Experience becomes <em>perspective.</em></h2>
+                    </div>
                     <p className="lede" data-reveal>Every light is a decision someone made. These are the places I made mine.</p>
                 </div>
                 <div className="panel" data-scene>
@@ -216,7 +225,10 @@ export default function InteractiveExperience({ quality, paused, onFailure }) {
                 </div>
                 <div className="panel panel--contact" data-scene>
                     <div className="panel-heading" data-reveal>
-                        <h2>Build the <em>next one.</em></h2>
+                        <div>
+                            <p className="section-label">Contact me</p>
+                            <h2>Build the <em>next one.</em></h2>
+                        </div>
                         <p className="lede">Send a message and the city folds back into a single point, ready to begin again.</p>
                     </div>
                     <div className="contact-grid" data-reveal>

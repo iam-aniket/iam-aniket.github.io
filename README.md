@@ -8,13 +8,13 @@ My portfolio, told as the history of a universe. It starts with a single point o
 
 ## The journey
 
-| Scene | What you see |
+| Section | What you see |
 |---|---|
-| Singularity | A point of light. Hold it and let go to start the Big Bang |
-| Big Bang | Two suns form, then my name appears over a planet at dawn |
-| Cosmic Dust | Three galaxies, one for each skill area |
-| Evolution | A cell, a colony and a jellyfish, one for each project |
-| Civilization | A city at night, with my experience and a way to contact me |
+| Start | A point of light. Hold it and let go to start the Big Bang |
+| About me | Two suns form, then my name appears over a planet at dawn |
+| Expertise | Three galaxies, one for each skill area |
+| Projects | A cell, a colony and a jellyfish, one for each project |
+| Experience and contact | A city at night, with my work history and a way to reach me |
 
 There is also a terminal at the end. Try `help`, `ignite` or `collapse`.
 

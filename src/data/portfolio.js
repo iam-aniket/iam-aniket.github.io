@@ -117,9 +117,9 @@ export const portfolio = {
 }
 
 export const chapters = [
-    { id: 'origin', label: 'Singularity' },
-    { id: 'bang', label: 'Big Bang' },
-    { id: 'skills', label: 'Cosmic Dust' },
-    { id: 'projects', label: 'Evolution' },
-    { id: 'contact', label: 'Civilization' },
+    { id: 'origin', label: 'Start' },
+    { id: 'bang', label: 'About me' },
+    { id: 'skills', label: 'Expertise' },
+    { id: 'projects', label: 'Projects' },
+    { id: 'contact', label: 'Experience and contact' },
 ]
